@@ -80,7 +80,7 @@ public async Task TestOrchestration02()
                 return Task.FromResult(list);
             })
             .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity, (string email) => {
-                return Task.FromResult(false);
+                return Task.FromResult(email == "first.last@corp.org");
             })
         .Services
         .BuildServiceProvider()
@@ -88,6 +88,6 @@ public async Task TestOrchestration02()
     
     var emailCount = await mocker.CallOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration);
     
-    Assert.AreNotEqual(0, emailCount);
+    Assert.AreNotEqual(1, emailCount);
 }
 ```
