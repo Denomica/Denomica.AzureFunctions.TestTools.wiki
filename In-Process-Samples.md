@@ -14,20 +14,19 @@ Let's say you have a static class `AppServices` that defines a static method `Ge
 using Microsoft.Extensions.DependencyInjection;
 using Denomica.AzureFunctions.TestTools.InProcess;
 
-private OrchestrationContextMocker GetMocker()
-{
-    return AppServices.GetServices()
-        .AddOrchestrationContextMocker()
-        .Services
-        .BuildServiceProvider()
-        .GetRequiredService<OrchestrationContextMocker>();
-}
+var mocker = AppServices.GetServices()
+    .AddOrchestrationContextMocker()
+    .Services
+    .BuildServiceProvider()
+    .GetRequiredService<OrchestrationContextMocker>();
 ```
+
+## Add Your Orchestrations and Activities
 
 Let's say you want to test an orchestration function declared in a class called `EmailFunctions`, and that orchestration uses a sub orchestrations and activities declared in a class called `DataAccessFunctions`. Then you would modify the method above like this.
 
 ``` C#
-return AppServices.GetServices()
+var mocker = AppServices.GetServices()
     .AddOrchestrationContextMocker()
         .AddOrchestrationFunction<EmailFunctions>(x => x.SendEmailOrchestration)
         .AddOrchestrationFunction<DataAccessFunctions, IEnumerable<string>>(x => x.GetNewsletterSubscribersOrchestration)
@@ -38,3 +37,25 @@ return AppServices.GetServices()
 ```
 
 This assumes that the `EmailFunctions.SendEmailOrchestration` function calls the `DataAccessFunctions.GetNewsletterSubscribersOrchestration` as a suborchestration, which in turn uses the `DataAccessFunctions.IsUnsubscribedActivity` activity function.
+
+## Create a Unit Test
+
+So, with the information above, a unit test would look something like this.
+
+``` C#
+[TestMethod]
+public async Task TestOrchestration()
+{
+    var mocker = AppServices.GetServices()
+        .AddOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration)
+        .AddOrchestrationFunction<DataAccessFunctions, IEnumerable<string>>(x => x.GetNewsletterSubscribersOrchestration)
+        .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity)
+    .Services
+    .BuildServiceProvider()
+    .GetRequiredService<OrchestrationContextMocker>();
+    
+    var emailCount = await mocker.CallOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration);
+    
+    Assert.AreNotEqual(0, emailCount);
+}
+```
