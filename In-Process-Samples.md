@@ -31,8 +31,10 @@ return AppServices.GetServices()
     .AddOrchestrationContextMocker()
         .AddOrchestrationFunction<EmailFunctions>(x => x.SendEmailOrchestration)
         .AddOrchestrationFunction<DataAccessFunctions, IEnumerable<string>>(x => x.GetNewsletterSubscribersOrchestration)
-        .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribed)
+        .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity)
     .Services
     .BuildServiceProvider()
     .GetRequiredService<OrchestrationContextMocker>();
 ```
+
+This assumes that the `EmailFunctions.SendEmailOrchestration` function calls the `DataAccessFunctions.GetNewsletterSubscribersOrchestration` as a suborchestration, which in turn uses the `DataAccessFunctions.IsUnsubscribedActivity` activity function.
