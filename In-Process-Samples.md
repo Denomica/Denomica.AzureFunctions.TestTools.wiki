@@ -91,3 +91,7 @@ public async Task TestOrchestration02()
     Assert.AreNotEqual(1, emailCount);
 }
 ```
+
+## Using Durable Entities
+
+> Support for Durable Entities is being added. Sample code will be published when that work is completed.
