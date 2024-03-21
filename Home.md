@@ -12,4 +12,4 @@ The key to effective testing, especially of Durable Functions, is mocking. Denom
 
 And that's where Denomica.AzureFunctions.TestTools come in handly.
 
-So head on to the getting started section and have a look at the in-process samples to get quickly up and running with your testing.
+So head on over to the [getting started](./Getting-Started) section and have a look at the [in-process samples](./In-Process-Samples) to get quickly up and running with your testing.
