@@ -79,7 +79,9 @@ public async Task TestOrchestration02()
                 var list = new List<string> { "info@company.com", "first.last@corp.org" };
                 return Task.FromResult(list);
             })
-            .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity)
+            .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity, (string email) => {
+                return Task.FromResult(false);
+            })
         .Services
         .BuildServiceProvider()
         .GetRequiredService<OrchestrationContextMocker>();
