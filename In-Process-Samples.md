@@ -47,15 +47,18 @@ So, with the information above, a unit test would look something like this.
 public async Task TestOrchestration()
 {
     var mocker = AppServices.GetServices()
-        .AddOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration)
-        .AddOrchestrationFunction<DataAccessFunctions, IEnumerable<string>>(x => x.GetNewsletterSubscribersOrchestration)
-        .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity)
-    .Services
-    .BuildServiceProvider()
-    .GetRequiredService<OrchestrationContextMocker>();
+        .AddOrchestrationContextMocker()
+            .AddOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration)
+            .AddOrchestrationFunction<DataAccessFunctions, IEnumerable<string>>(x => x.GetNewsletterSubscribersOrchestration)
+            .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity)
+        .Services
+        .BuildServiceProvider()
+        .GetRequiredService<OrchestrationContextMocker>();
     
     var emailCount = await mocker.CallOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration);
     
     Assert.AreNotEqual(0, emailCount);
 }
 ```
+
+This test creates an instance of the `OrchestrationContextMocker` class and defines what other orchestrations and activities should be mocked. Then the `SendEmailOrchestration` orchestration function is called, and the results of that orchestration is checked.
