@@ -44,7 +44,7 @@ So, with the information above, a unit test would look something like this.
 
 ``` C#
 [TestMethod]
-public async Task TestOrchestration()
+public async Task TestOrchestration01()
 {
     var mocker = AppServices.GetServices()
         .AddOrchestrationContextMocker()
@@ -62,3 +62,30 @@ public async Task TestOrchestration()
 ```
 
 This test creates an instance of the `OrchestrationContextMocker` class and defines what other orchestrations and activities should be mocked. Then the `SendEmailOrchestration` orchestration function is called, and the results of that orchestration is checked.
+
+## Using Custom Callbacks
+
+Sometimes you may want to provide your own implementations instead of the actual orchestration or activity functions. The sample below shows how you replace the `GetNewsletterSubscribersOrchestration` and `IsUnsubscribedActivity` functions with your own implementations.
+
+``` C#
+[TestMethod]
+public async Task TestOrchestration02()
+{
+    var mocker = AppServices.GetServices()
+        .AddOrchestrationContextMocker()
+            .AddOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration)
+            .AddOrchestrationFunction<DataAccessFunctions, IEnumerable<string>>(x => x.GetNewsletterSubscribersOrchestration, context =>
+            {
+                var list = new List<string> { "info@company.com", "first.last@corp.org" };
+                return Task.FromResult(list);
+            })
+            .AddActivityFunction<DataAccessFunctions, bool>(x => x.IsUnsubscribedActivity)
+        .Services
+        .BuildServiceProvider()
+        .GetRequiredService<OrchestrationContextMocker>();
+    
+    var emailCount = await mocker.CallOrchestrationFunction<EmailFunctions, int>(x => x.SendEmailOrchestration);
+    
+    Assert.AreNotEqual(0, emailCount);
+}
+```
